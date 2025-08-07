@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - GameZone</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .balance {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .add { background-color: #28a745; }
+    .withdraw { background-color: #dc3545; }
+    .rename { background-color: #ffc107; color: black; }
+    .game { background-color: #007bff; }
+
+    .btn:hover { opacity: 0.9; }
+
+    #qr, #upiForm, #renameForm {
+      display: none;
+      margin-top: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 200px;
+      border-radius: 5px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    img {
+      margin-top: 10px;
+      width: 200px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Welcome, <span id="usernameDisplay"></span>!</h2>
+  <div class="balance">Coins: <span id="coins">10</span></div>
+
+  <button class="btn add" onclick="showQR()">Add Money</button>
+  <button class="btn withdraw" onclick="showUPI()">Withdraw</button>
+  <button class="btn rename" onclick="showRename()">Rename ID (10 coins)</button>
+  <button class="btn game" onclick="startLudo()">Play Ludo</button>
+  <button class="btn add" onclick="showindex.html"><a href="index.html">logout</a></button>
+  <div id="qr">
+    <p>Scan to Add Coins (₹1 = 1 Coin)</p>
+    <img src="qrcode.png" alt="Scan QR to Pay">
+    <p><strong>UPI ID:</strong> yourupi@upi</p>
+    <form action="savedata"><input type="text" name=username /required>
+    <button type="submit">purchase</button></form>
+    <p>After payment, coins will be added by admin.</p>
+  </div>
+
+  <div id="upiForm">
+    <p>Enter your UPI ID for withdrawal:</p>
+    <input type="text" id="userUpi" placeholder="yourupi@upi">
+    <br>
+    <button class="btn withdraw" onclick="submitWithdrawal()">Submit</button>
+  </div>
+
+  <div id="renameForm">
+    <p>Enter new username (free):</p>
+    <input type="text" id="newUsername">
+    <br>
+    <button class="btn rename" onclick="renameUser()">Rename</button>
+  </div>
+
+  <script>
+    const currentUser = localStorage.getItem("currentUser");
+    if (!currentUser) {
+      window.location.href = "login.html";
+    }
+
+    let user = JSON.parse(localStorage.getItem(currentUser));
+
+    document.getElementById("usernameDisplay").textContent = user.username;
+    document.getElementById("coins").textContent = user.coins;
+
+    function showQR() {
+      document.getElementById("qr").style.display = "block";
+      document.getElementById("upiForm").style.display = "none";
+      document.getElementById("renameForm").style.display = "none";
+    }
+
+    function showUPI() {
+      document.getElementById("upiForm").style.display = "block";
+      document.getElementById("qr").style.display = "none";
+      document.getElementById("renameForm").style.display = "none";
+    }
+
+    function showRename() {
+      document.getElementById("renameForm").style.display = "block";
+      document.getElementById("qr").style.display = "none";
+      document.getElementById("upiForm").style.display = "none";
+    }
+
+    function submitWithdrawal() {
+      const upiId = document.getElementById("userUpi").value;
+      if (!upiId) {
+        alert("Please enter UPI ID");
+        return;
+      }
+      user.upi = upiId;
+      localStorage.setItem(currentUser, JSON.stringify(user));
+      alert("UPI submitted. Admin will review and send payment.");
+    }
+
+    function renameUser() {
+      const newName = document.getElementById("newUsername").value;
+      if (!newName) {
+        alert("Enter new username");
+        return;
+      }
+
+      if (localStorage.getItem(newName)) {
+        alert("Username already taken");
+        return;
+      }
+
+      if (user.coins < 0 ) {
+        alert("Not enough coins");
+        return;
+      }
+
+      localStorage.removeItem(currentUser);
+      user.username = newName;
+      user.coins -= 0;
+
+      localStorage.setItem(newName, JSON.stringify(user));
+      localStorage.setItem("currentUser", newName);
+
+      alert("Username changed successfully!");
+      window.location.reload();
+    }
+
+    function startLudo() {
+      const opponentAvailable = Math.random() > 0.5;
+
+      if (opponentAvailable) {
+        alert("Matchmaking... opponent found!");
+        // Start real multiplayer game here
+        window.location.href = "ludo.html";
+      } else {
+        alert("No opponent found. Playing with computer AI.");
+        // Start AI match here
+        window.location.href = "ludo-ai.html";
+      }
+    }
+  </script>
+
+</body>
+</html>
+s
